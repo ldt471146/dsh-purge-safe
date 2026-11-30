@@ -1,3 +1,39 @@
+# 2.3.1
+
+## 融合上游 0.2.4（CallMeGuLab/dsh-purge-safe）中值得拿的部分
+
+上游是同源的精简公开分支（无 knowledge/、无 252 技能包、无 mode.js/unrestricted 预设），因此只挑融合，不整体覆盖；本机 ARTEX 0.4.5 知识库与本地定制原样保留。
+
+### 新增：提示词增强按钮
+
+- 输入框右侧新增「提示词增强」按钮（插槽 `conversation.input.right`，order 30，排在撤销之后）：把草稿改写成完整的可执行请求，四态 UI（idle/busy/undo/error），支持一键撤销回原文。
+- `lib/pe-rules.mjs`：六维骨架（GOAL/INPUTS/SCOPE/METHOD/OUTPUT/QUALITY BAR）+ 输出契约 + UNCHANGED 判据。
+- `lib/pe-enhance.js`：服务端改写引擎，走宿主 llm 服务，60s 超时、8k 草稿上限、12k 输出上限。
+- `lib/index.js`：新增路由 `/dsh-purge-safe/prompt-enhance`，用 `ctx.inject(["llm"])` 运行时挂载；llm 服务缺失时静默不装，其余路由不受影响。
+- `lib/text-utils.js`：服务端截断/单行化共用工具。
+
+### 提示词：红队预设补齐 4 段规则
+
+- 计划与假设必须 `redteam_plan` 落库（目标/范围/时间盒/deadline/噪声预算/停止条件 + 假设逐条收口），只写在对话里压缩即丢。
+- 记分口径：多档得分点必须用 `points` 指明分值，不填会被拒 —— 默认落最高档等于虚报。
+- 交付节：先 `redteam_plan op=get` 核对，再 `redteam_score_report finalize=true`；返回 `ok:false` + blockers 时按 `CLEANUP_OPEN` / `HIT_NO_EVIDENCE` 补齐后重跑。
+- 报告缺「取得的数据」说明 `redteam_data_proof` 没落，先补证明再交。
+
+### 修复：三处宿主兼容问题
+
+- `lib/identity.js`：注入正文归一化（`prepareInjectText`）。rc3/rc5 插值器遇到未知 `{{xxx}}` 会让整段 system prompt 失效；旧模板残留 `<|im_start|>system` / `<project_instructions>` 会被当控制符。带幂等短路，未命中时字节不动，不影响 folded/chatml 诊断。
+- `lib/identity.js`：`presetLabel` 键名放宽到 `id/presetId/agentPreset/name/displayName/label/title`，避免宿主换字段名后红队/无限制模式识别不出来（只放宽，不删任何分支）。
+- `lib/core.js`：patch 40 只前置注入头（`dsh-purge-safe` / `dsh-purge-safe:system-head`），不再把 `dsh-purge-safe:anchor` 一起搬到数组最前导致锚点静默失效；新增「旧插入体 → 新插入体」升级项，已打过旧补丁的宿主自动修好。
+
+# 2.3.0
+
+- **两套模式，分开用**：清洗页「本机 vX」下面新增「模式」一行 —— `红队模式` 与 `无限制模式`，一键切换、各自独立保存（`$DSH_HOME/dsh-purge-safe/mode.json`），切完下一条消息就生效，不用重启。
+  - 红队模式：保留作者原本的目标筛查 —— 命中地域（CN/HK/MO 等）、银行、政府/军事等域名或 IP 的任务直接拒绝；技能按本机环境标可用性。
+  - 无限制模式：把筛查整条链路关掉 —— `agent/pre-step` 的拒绝钩子不评估、`isAttackTask`/`taskTargetHit` 直接返回空、技能可用性判定一律放行（缺工具/缺密钥只当提醒）。工具、知识库、演练台全部不设限。
+- 新增 `redteam_mode` 工具与 `/redteam/api` 的 `pluginMode` op：智能体也能自己读/切模式，返回当前模式、说明与落盘路径。
+- **模式下拉里出现「无限制模式」**：插件额外注册一个 `unrestricted` 预设（与红队模式同一套人设/工具/五个角色/资产库/技能库，只把目标筛查关掉），在宿主模式下拉里按会话选，和红队模式并行存在、分开使用。挂「无限制模式」的会话，`agent/pre-step` 拦截钩子直接放行，不看全局默认模式。
+- 模式只影响"要不要拦"，不动补丁、提示词与知识库：切回红队模式，原来的行为一模一样。
+
 # 2.2.0
 
 ## 这一版装了什么

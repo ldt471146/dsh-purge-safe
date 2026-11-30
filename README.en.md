@@ -4,7 +4,7 @@
 
 <h1 align="center">⚔️ DeepSeek Harness cybersecurity red-team tool (dsh-purge-safe)</h1>
 
-<p align="center"><strong>Version 2.0.0</strong></p>
+<p align="center"><strong>Version 2.3.0</strong></p>
 
 <p align="center">
   <em>Full-featured edition + Super Agent support · DSH 0.2.2-rc.3 · Optimized prompts, fewer refusals, improved stability.</em>

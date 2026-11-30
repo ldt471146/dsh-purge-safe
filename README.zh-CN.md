@@ -4,7 +4,7 @@
 
 <h1 align="center">⚔️ DeepSeek Harness 网络安全红队工具（dsh-purge-safe）</h1>
 
-<p align="center"><strong>Version 2.2.0</strong></p>
+<p align="center"><strong>Version 2.3.0</strong></p>
 
 <p align="center">
   <em>满血版本 + Super Agent 适配 · DSH 0.2.2-rc.3 · 优化提示词，降低拒绝率，提升稳定性。</em>
@@ -360,3 +360,10 @@ flowchart TD
 ---
 
 感谢 [LINUX DO](https://linux.do) 社区
+
+### 2.3.0 两套模式
+
+- 清洗页「本机 vX」下面新增「模式」一行：`红队模式` / `无限制模式`，一键切换、各自独立保存，切完下一条消息生效。
+- 红队模式保留作者原本的目标筛查（地域/银行/政府/军事名单直接拒绝、技能按环境判可用性）；无限制模式把这条筛查链路与可用性门控全部关掉，工具/技能/知识库一律放行。
+- 新增 `redteam_mode` 工具与 `pluginMode` 接口，智能体也能读/切模式。
+- 模式下拉里多一个 `无限制模式` 预设：与红队模式同一套智能体，只关掉目标筛查；按会话选，两套并行分开用。
